@@ -16,10 +16,14 @@ export function list(req: Request, res: Response, next: NextFunction): void {
     const limit = Number(req.query.limit ?? 20);
     // Los parámetros de consulta llegan como texto: solo '1' activa el filtro.
     const sinDescripcion = req.query.sinDescripcion === '1';
-    res.json(articlesService.list(page, limit, sinDescripcion));
-  } catch (err) {
-    next(err);
-  }
+    if (!Number.isInteger(page) || page <= 0 ||
+!Number.isInteger(limit) || limit <= 0) {
+throw new AppError(400, 'Invalid pagination', 'Page and limit must be positive integers');
+}
+res.json(articlesService.list(page, limit, sinDescripcion));
+} catch (err) {
+next(err);
+}
 }
 
 export function getById(req: Request, res: Response, next: NextFunction): void {
